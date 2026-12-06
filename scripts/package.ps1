@@ -24,13 +24,14 @@ $files = @(
     'upstream/kbdus/kbdus.vcxproj'
 )
 $files = $files | Sort-Object
-$output = Join-Path $root "artifacts\US-DE-TR-$version-x64.zip"
+$packageName = 'us-altgr-tr-de'
+$output = Join-Path $root "artifacts\$packageName-$version-x64.zip"
 $temp = $output + ".$([guid]::NewGuid()).tmp"
 try {
     $archive = [IO.Compression.ZipFile]::Open($temp, [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($file in $files) {
-            $entry = $archive.CreateEntry("us-de-tr/$file", [IO.Compression.CompressionLevel]::Optimal)
+            $entry = $archive.CreateEntry("$packageName/$file", [IO.Compression.CompressionLevel]::Optimal)
             $entry.LastWriteTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
             $inputStream = [IO.File]::OpenRead((Join-Path $root $file))
             try {
@@ -45,7 +46,7 @@ try {
     try {
         if ($archive.Entries.Count -ne $files.Count) { throw 'Release archive has the wrong number of entries.' }
         foreach ($file in $files) {
-            $entryStream = $archive.GetEntry("us-de-tr/$file").Open()
+            $entryStream = $archive.GetEntry("$packageName/$file").Open()
             try { $archivedHash = (Get-FileHash -InputStream $entryStream -Algorithm SHA256).Hash }
             finally { $entryStream.Dispose() }
             if ($archivedHash -ne (Get-FileHash -LiteralPath (Join-Path $root $file) -Algorithm SHA256).Hash) {

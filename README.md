@@ -1,4 +1,4 @@
-# US-DE-TR
+# US AltGr — Turkish & German
 
 US ANSI QWERTY with Turkish and German characters on Right Alt. Windows
 lists the layout as **US QWERTY – Turkish & German** under English
@@ -11,10 +11,10 @@ a background application or additional runtime.
 
 ## Install
 
-1. Download `US-DE-TR-1.0.0-x64.zip` and its `.sha256` file from the
+1. Download `us-altgr-tr-de-1.0.0-x64.zip` and its `.sha256` file from the
    release. Compare the published checksum with the output of
-   `Get-FileHash .\US-DE-TR-1.0.0-x64.zip -Algorithm SHA256`.
-2. Extract the archive and open PowerShell in its `us-de-tr` folder. Run
+   `Get-FileHash .\us-altgr-tr-de-1.0.0-x64.zip -Algorithm SHA256`.
+2. Extract the archive and open PowerShell in its `us-altgr-tr-de` folder. Run
    the command below while signed in as the account that will use the
    layout. Approve Windows' prompt for machine-wide registration.
 3. Press **Win+Space** and select **English (United States) → US QWERTY –
