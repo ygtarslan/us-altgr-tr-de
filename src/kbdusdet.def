@@ -1,0 +1,3 @@
+LIBRARY kbdusdet
+EXPORTS
+    KbdLayerDescriptor @1
