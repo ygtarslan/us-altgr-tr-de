@@ -11,7 +11,7 @@ a background application or additional runtime.
 
 ## Install
 
-1. Download and double-click **`us-altgr-tr-de-1.0.0-x64-setup.exe`** from the
+1. Download and double-click **`us-altgr-tr-de-1.0.1-x64-setup.exe`** from the
    release. The source ZIP also includes it as **Setup.exe**.
 2. Click **Install** while signed in as the account that will use the
    layout. Approve Windows' prompt if it asks for administrator permission.
