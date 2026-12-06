@@ -95,7 +95,7 @@ function Copy-VerifiedArtifact {
 
 function Set-KeyboardInCurrentSession {
     param([string]$InputTip, [switch]$Disable)
-    if ($InputTip -notmatch '^0409:[0-9A-Fa-f]{8}$') { throw 'Unexpected keyboard input tip.' }
+    if ($InputTip -notmatch '^[0-9A-Fa-f]{4}:[0-9A-Fa-f]{8}$') { throw 'Unexpected keyboard input tip.' }
     if (!('UsDeTrInput' -as [type])) {
         Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
@@ -122,5 +122,20 @@ public static class UsDeTrInput
 '@
     }
     $flags = if ($Disable) { 0x80 } else { 0 }
-    [UsDeTrInput]::InstallLayoutOrTip(('0x0409:0x' + $InputTip.Substring(5)), $flags)
+    [UsDeTrInput]::InstallLayoutOrTip(('0x' + $InputTip.Replace(':', ':0x')), $flags)
+}
+
+function Get-InputLanguageId {
+    param([string]$LanguageTag)
+    $culture = [Globalization.CultureInfo]::CreateSpecificCulture($LanguageTag)
+    if ($culture.LCID -notin 0x1000, 0x0c00, 0x2000, 0x2400, 0x2800, 0x2c00) {
+        return ('{0:X4}' -f ($culture.LCID -band 0xffff))
+    }
+
+    $key = Get-Item -LiteralPath "HKCU:\Control Panel\International\User Profile\$LanguageTag" -ErrorAction SilentlyContinue
+    if ($key) {
+        $transient = $key.GetValue('TransientLangId')
+        if ($transient -is [int] -and $transient -gt 0 -and $transient -le 0xffff) { return ('{0:X4}' -f $transient) }
+    }
+    throw "Windows did not expose a keyboard language ID for $LanguageTag. Open Language settings to manage its keyboards."
 }

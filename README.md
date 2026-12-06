@@ -1,8 +1,8 @@
 # US AltGr — Turkish & German
 
 US ANSI QWERTY with Turkish and German characters on Right Alt. Windows
-lists the layout as **US QWERTY – Turkish & German** under English
-(United States). It also works with a standard US ANSI keyboard.
+lists the layout as **US QWERTY – Turkish & German** under the language
+where you add it. It works with a standard US ANSI keyboard.
 
 The x64 release is validated on Windows 11 Pro 26H2, build 26300.10075.
 Setup requires an administrator for the system-wide DLL registration.
@@ -11,29 +11,26 @@ a background application or additional runtime.
 
 ## Install
 
-1. Download `us-altgr-tr-de-1.0.0-x64.zip` and its `.sha256` file from the
-   release. Compare the published checksum with the output of
-   `Get-FileHash .\us-altgr-tr-de-1.0.0-x64.zip -Algorithm SHA256`.
-2. Extract the archive and open PowerShell in its `us-altgr-tr-de` folder. Run
-   the command below while signed in as the account that will use the
-   layout. Approve Windows' prompt for machine-wide registration.
-3. Press **Win+Space** and select **English (United States) → US QWERTY –
-   Turkish & German**. In Notepad, Right Alt+A should type `ä`.
+1. Download and double-click **`us-altgr-tr-de-1.0.0-x64-setup.exe`** from the
+   release. The source ZIP also includes it as **Setup.exe**.
+2. Click **Install** while signed in as the account that will use the
+   layout. Approve Windows' prompt if it asks for administrator permission.
+3. When setup finishes, click **Add keyboard** to enable it under your
+   existing preferred language. You can also choose **Language settings**
+   to manage your installed keyboards there.
+4. Press **Win+Space** and select **US QWERTY – Turkish & German**. In
+   Notepad, Right Alt+A should type `ä`.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\install.ps1
-```
+The release provides a separate SHA-256 file for each download. The setup
+window displays diagnostics if installation fails. The current executable
+is unsigned, so Windows may display a publisher warning.
 
-The process-level execution policy in the command leaves system policy
-alone. If Windows marked the extracted scripts as downloaded and
-RemoteSigned rejects them, verify the release checksum and inspect the
-scripts first. You can then remove the download marker from just those
-scripts with `Get-ChildItem .\scripts -Filter '*.ps1' | Unblock-File`.
-
-The installer keeps the current default keyboard and other input methods.
-It adds **US** as a fallback if needed. If you enter a different
-administrator's credentials, the keyboard is still enabled for the
-account that started the installer.
+**Install** registers the DLL for the machine. Only **Add keyboard**
+changes your available keyboards, and it adds the layout under your
+existing preferred language. Your display language, regional formats,
+default keyboard, and other input methods stay as configured. If you
+enter a different administrator's credentials, the opt-in still applies
+to the account that started setup.
 
 ## Key map
 
@@ -57,10 +54,10 @@ Ctrl+Alt can intercept the same chords.
 
 ## Verify or remove
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\test.ps1
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\uninstall.ps1
-```
+To remove the layout, run the same setup and click **Uninstall**.
+The source ZIP also includes PowerShell scripts for command-line
+install, opt-in (`scripts\add-keyboard.ps1`), uninstall and native
+keyboard tests.
 
 To check round-trip switching, use **Win+Space** to select stock **US**,
 then select the custom layout again. In the custom layout, type
@@ -73,7 +70,7 @@ the custom entry **Unavailable input method**. On the tested PC, that
 label was observed before the layout later appeared and was selected in
 Win+Space. The step that refreshed the picker was not established.
 
-Uninstall removes the project-owned keyboard and preserves stock US.
+Uninstall removes the project-owned keyboard and preserves your other keyboards.
 If Windows has the DLL open, switch to **US** and retry after closing
 applications or signing out and back in.
 
@@ -85,6 +82,7 @@ Then run:
 
 ```powershell
 .\scripts\build.ps1
+.\scripts\build-setup.ps1
 .\scripts\package.ps1
 ```
 
@@ -93,7 +91,8 @@ locations. The build first compiles the vendored US sample, then checks
 the project DLL for the expected PE architecture, the
 `KbdLayerDescriptor` export, and absence of an entry point or imported
 libraries. Tool versions and the DLL checksum are written to
-`artifacts\x64\build-info.json`.
+`artifacts\x64\build-info.json`. The setup build uses the Windows .NET Framework
+4.x compiler and embeds the DLL, manifest, and installation scripts.
 
 ## Validation and credits
 

@@ -81,29 +81,4 @@ if (!$key -or $key.GetValue($hashName) -ne $artifact.Hash -or !(Test-Path -Liter
 if (!$key -or (Get-FileHash -LiteralPath $systemFile).Hash -ne $artifact.Hash) {
     throw 'Machine registration did not leave the verified DLL installed.'
 }
-$inputTip = '0409:' + $key.PSChildName.ToUpperInvariant()
-$languages = Get-WinUserLanguageList
-$english = $languages | Where-Object LanguageTag -EQ 'en-US'
-if (!$english) {
-    $english = (New-WinUserLanguageList 'en-US')[0]
-    $languages.Add($english)
-}
-$changed = $false
-foreach ($tip in $fallback, $inputTip) {
-    if (!$english.InputMethodTips.Contains($tip)) { $english.InputMethodTips.Add($tip); $changed = $true }
-}
-if ($changed) { Set-WinUserLanguageList -LanguageList $languages -Force }
-$sessionEnabled = Set-KeyboardInCurrentSession $inputTip
-$nativeId = 0xf000 -bor [Convert]::ToInt32($key.GetValue('Layout Id'), 16)
-$loaded = [UsDeTrInput]::IsLoaded([uint32](([long]$nativeId -shl 16) -bor 0x0409))
-if (!$sessionEnabled -or !$loaded) {
-    Write-Warning 'The keyboard profile is saved. The DLL is not yet available through this Windows session; verify after a new sign-in.'
-}
-$profileKey = Get-Item -LiteralPath 'HKCU:\Control Panel\International\User Profile\en-US'
-$activeTips = $profileKey.GetValueNames()
-if ($activeTips -notcontains $inputTip -or $activeTips -notcontains $fallback) {
-    throw 'Windows did not retain the layout or the US fallback in the current input profile.'
-}
-if (!(Test-Path -LiteralPath $userState)) { [void](New-Item -Path $userState) }
-Set-ItemProperty -LiteralPath $userState -Name InputTip -Value $inputTip
-[pscustomobject]@{ Name = $layoutName; KLID = $key.PSChildName; InputTip = $inputTip; DLL = $systemFile; SHA256 = $artifact.Hash; LoadedInSession = $loaded }
+[pscustomobject]@{ Name = $layoutName; KLID = $key.PSChildName; DLL = $systemFile; SHA256 = $artifact.Hash }
