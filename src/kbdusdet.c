@@ -277,7 +277,7 @@ static ALLOC_SECTION_LDATA VK_TO_WCHARS1 aVkToWch1[] = {
     { 0            , 0      ,  '\0'  }
 };
 
-// CAPLOKALTGR mirrors the Turkish reference for its six letters.
+// Caps Lock affects AltGr case for the six Turkish letter keys.
 // A and B keep their explicit AltGr case as determined by Shift.
 static ALLOC_SECTION_LDATA VK_TO_WCHARS6 aVkToWch6[] = {
     // VK        Attributes              Base Shift Ctrl      Ctrl+Shift AltGr     AltGr+Shift

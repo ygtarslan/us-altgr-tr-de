@@ -23,10 +23,10 @@ if ($Machine) {
             $stage = $systemFile + ".$([guid]::NewGuid()).tmp"
             $backup = $stage + '.bak'
             try {
-                [IO.File]::Copy($artifact.Path, $stage)
+                Copy-VerifiedArtifact $artifact $stage
                 [IO.File]::Replace($stage, $systemFile, $backup)
                 try { Set-ItemProperty -LiteralPath $existing.PSPath -Name $hashName -Value $artifact.Hash }
-                catch { [IO.File]::Replace($backup, $systemFile, $null); throw }
+                catch { [IO.File]::Replace($backup, $systemFile, [NullString]::Value); throw }
                 [IO.File]::Delete($backup)
             } finally { [IO.File]::Delete($stage) }
             return
@@ -48,7 +48,7 @@ if ($Machine) {
         $copied = $false
         $created = $false
         try {
-            [IO.File]::Copy($artifact.Path, $stage)
+            Copy-VerifiedArtifact $artifact $stage
             [IO.File]::Move($stage, $systemFile)
             $copied = $true
             [void](New-Item -Path $keyPath)

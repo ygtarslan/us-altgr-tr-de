@@ -1,9 +1,41 @@
 # US-DE-TR
 
-**US QWERTY – Turkish & German** is an English (United States) Windows keyboard
-layout DLL for ANSI QWERTY keyboards. Windows loads its standard
-`KbdLayerDescriptor` export. The DLL contains keyboard tables and resources,
-has no entry point, and imports no libraries.
+US ANSI QWERTY with Turkish and German characters on Right Alt. Windows
+lists the layout as **US QWERTY – Turkish & German** under English
+(United States). It also works with a standard US ANSI keyboard.
+
+The x64 release is validated on Windows 11 Pro 26H2, build 26300.10075.
+Setup requires an administrator for the system-wide DLL registration.
+The installed layout uses Windows' native keyboard engine and runs without
+a background application or additional runtime.
+
+## Install
+
+1. Download `US-DE-TR-1.0.0-x64.zip` and its `.sha256` file from the
+   release. Compare the published checksum with the output of
+   `Get-FileHash .\US-DE-TR-1.0.0-x64.zip -Algorithm SHA256`.
+2. Extract the archive and open PowerShell in its `us-de-tr` folder. Run
+   the command below while signed in as the account that will use the
+   layout. Approve Windows' prompt for machine-wide registration.
+3. Press **Win+Space** and select **English (United States) → US QWERTY –
+   Turkish & German**. In Notepad, Right Alt+A should type `ä`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\install.ps1
+```
+
+The process-level execution policy in the command leaves system policy
+alone. If Windows marked the extracted scripts as downloaded and
+RemoteSigned rejects them, verify the release checksum and inspect the
+scripts first. You can then remove the download marker from just those
+scripts with `Get-ChildItem .\scripts -Filter '*.ps1' | Unblock-File`.
+
+The installer keeps the current default keyboard and other input methods.
+It adds **US** as a fallback if needed. If you enter a different
+administrator's credentials, the keyboard is still enabled for the
+account that started the installer.
+
+## Key map
 
 | Key | Right Alt (AltGr) | Right Alt + Shift |
 |---|---|---|
@@ -16,100 +48,64 @@ has no entry point, and imports no libraries.
 | S | ş | Ş |
 | U | ü | Ü |
 | T | ₺ | |
-| - | – | — |
+| Minus | – | — |
 
-T and Minus preserve extra mappings from the Turkish reference. Caps Lock
-affects base letters in the same way as stock US, so the base I key produces
-`i` and `I`. On C, G, I, O, S and U, Caps Lock also inverts the AltGr case,
-matching the Turkish reference. On A and B, Shift alone selects the case in
-the AltGr layer. T and Minus keep their symbol mappings with Caps Lock on.
+Caps Lock affects base letters as it does on stock US. It also inverts
+AltGr case on C, G, I, O, S and U. Shift alone controls AltGr case on A and
+B. Windows treats AltGr as Ctrl+Alt, so application shortcuts bound to
+Ctrl+Alt can intercept the same chords.
 
-Windows translates Right Alt on an AltGr layout as Ctrl+Alt. Pressing Left
-Ctrl+Left Alt can therefore produce the same characters, and an application
-that handles Ctrl+Alt shortcuts may intercept these chords. Left Alt alone
-retains its menu and shortcut behavior. Input changes are implemented wholly
-by the layout tables.
+## Verify or remove
 
-## Build
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\test.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\uninstall.ps1
+```
 
-Use the [Microsoft Enterprise WDK](https://learn.microsoft.com/windows-hardware/drivers/download-the-wdk)
-or an installation with MSVC, the Windows SDK, and the WDK of matching build
-versions. Mount the EWDK ISO, then run PowerShell from this directory.
+To check round-trip switching, use **Win+Space** to select stock **US**,
+then select the custom layout again. In the custom layout, type
+`abcgiosu` normally, with Right Alt, and with Right Alt+Shift. The two
+modified lines should be `äßçğıöşü` and `ÄẞÇĞİÖŞÜ`.
+
+If Win+Space still shows an old list after installation, save your work
+and try again after signing out and back in. Windows Settings may label
+the custom entry **Unavailable input method**. On the tested PC, that
+label was observed before the layout later appeared and was selected in
+Win+Space. The step that refreshed the picker was not established.
+
+Uninstall removes the project-owned keyboard and preserves stock US.
+If Windows has the DLL open, switch to **US** and retry after closing
+applications or signing out and back in.
+
+## Build from source
+
+Mount the [Microsoft Enterprise WDK](https://learn.microsoft.com/windows-hardware/drivers/download-the-wdk),
+or use an installed MSVC toolset with matching Windows SDK and WDK builds.
+Then run:
 
 ```powershell
 .\scripts\build.ps1
+.\scripts\package.ps1
 ```
 
-By default the build compiles the vendored Microsoft US sample first as a
-toolchain check. The baseline DLL remains in the build output and is never
-part of the keyboard installer. The build hashes and checks the custom DLL's
-PE architecture, absence of an entry point and imports, and export of
-`KbdLayerDescriptor` at ordinal 1. See `artifacts\<architecture>\build-info.json`
-for tool versions and hashes. For a toolchain at a custom path, pass
-`-KitRoot` (the `Windows Kits\10` directory) and `-MsvcRoot` (the specific
-`VC\Tools\MSVC\<version>` directory). The build targets the native architecture
-by default. Other target compilers can be requested with `-Architecture`
-when present. A build on one architecture does not validate any other target.
+Use `-KitRoot` and `-MsvcRoot` with `build.ps1` for tools in custom
+locations. The build first compiles the vendored US sample, then checks
+the project DLL for the expected PE architecture, the
+`KbdLayerDescriptor` export, and absence of an entry point or imported
+libraries. Tool versions and the DLL checksum are written to
+`artifacts\x64\build-info.json`.
 
-## Install, test and remove
+## Validation and credits
 
-Run these commands from a native PowerShell session under the account that
-will type with the keyboard. The installer asks for elevation for copying to
-System32 and machine-wide layout registration. It assigns an unused custom
-KLID and adds it to the current user's English (United States) input methods,
-along with stock US as a fallback if needed. Other input methods and the
-current default are preserved.
+- **Automated:** 1,672 assertions passed on Windows 11 x64, covering scan
+  codes, stock US translation, AltGr, Caps Lock and Text Services registration.
+- **Windows GUI:** The layout was observed selected in the Win+Space picker
+  on the tested PC. Physical input, Notepad round-trip switching with this
+  native build, and fresh-machine installation remain unverified.
+- **Build:** Verified with Enterprise WDK 28000.3231, SDK 10.0.28000.0
+  and MSVC 19.51.36252. Only x64 has been built and validated for release.
 
-```powershell
-.\scripts\install.ps1
-.\scripts\test.ps1
-.\scripts\uninstall.ps1
-```
-
-The install output includes the assigned KLID, input tip, installed path, and
-SHA-256. The script records ownership and the artifact hash in the machine
-registration and the input tip in the user's registry. Repeat installation of
-the same build is safe. Uninstall removes the owned layout and leaves the US
-fallback. If an in-use DLL cannot be removed or updated, switch to stock US
-and try after closing applications or signing out and in.
-
-The automated test compares the installed DLL to the running Windows US
-layout through scan-code and Unicode translation APIs. It also checks the
-display-name resource, the user input profile, and Windows Text Services
-Framework enablement. This tests Windows' keyboard engine separately from
-the visual input picker and physical keyboard.
-
-On Windows 11 Pro 26H2 build 26300.10075 (x64), the native loader activated
-KLID `A1000409` and 1,672 automated assertions passed against stock US.
-Settings showed the registration as **Unavailable input method**, Windows'
-enabled-layout catalog omitted it, and the PC owner confirmed its absence
-from **Win+Space**. These checks measure separate Windows surfaces. The DLL
-and its registration passed native validation, but this Windows build did
-not offer the custom layout in its picker during the test. Notepad switching,
-physical input and picker behavior after a fresh sign-in remain unverified.
-
-## GUI and physical verification
-
-1. In Windows Settings, open **Time & language → Language & region**,
-   then **English (United States) → Language options**. Verify that both **US**
-   and **US QWERTY – Turkish & German** are listed. Some Windows versions
-   display the custom row as **Unavailable input method**.
-2. With Notepad focused, select **US** using **Win+Space**. Press Right Alt+A.
-   Then select the custom layout and repeat; it should produce `ä`. Repeat
-   the switch away and back. If Windows has just installed a layout but the
-   picker still shows the old list, save your work and sign out and back in
-   to refresh the session.
-3. On the Kemove DK61 Snowfox, use **Fn+W** to select Profile 2. In the custom
-   layout, type `a b c g i o s u` and standard US punctuation. Repeat with
-   Right Alt, then Right Alt+Shift, and compare with the table. On I, also
-   test Caps Lock by itself and Caps Lock with Right Alt.
-
-## Provenance
-
-The [Microsoft US sample](https://github.com/microsoft/Windows-driver-samples/tree/main/input/layout/kbdus)
-is vendored unchanged in `upstream/kbdus`. The
-[Microsoft German sample](https://github.com/microsoft/Windows-driver-samples/tree/main/input/layout/all_kbds/kbdgr)
-informed the modifier and AltGr flag design.
-[bozbalci/win-traltq](https://github.com/bozbalci/win-traltq) provided the Turkish
-key assignments. The Microsoft sample and its derivative retain Microsoft's
-notices and use the included Microsoft Public License.
+Microsoft's [US keyboard sample](https://github.com/microsoft/Windows-driver-samples/tree/main/input/layout/kbdus)
+is the source baseline. Microsoft's [German keyboard sample](https://github.com/microsoft/Windows-driver-samples/tree/main/input/layout/all_kbds/kbdgr)
+informed the modifier and AltGr flag design. Microsoft notices are preserved
+in the vendored source and its derivative. See the [Microsoft Public License](LICENSE).

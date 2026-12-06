@@ -85,6 +85,14 @@ function Get-VerifiedArtifact {
     [pscustomobject]@{ Path = $path; Hash = $sha }
 }
 
+function Copy-VerifiedArtifact {
+    param([pscustomobject]$Artifact, [string]$Destination)
+    [IO.File]::Copy($Artifact.Path, $Destination)
+    if ((Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash -ne $Artifact.Hash) {
+        throw 'The staged DLL differs from the verified artifact.'
+    }
+}
+
 function Set-KeyboardInCurrentSession {
     param([string]$InputTip, [switch]$Disable)
     if ($InputTip -notmatch '^0409:[0-9A-Fa-f]{8}$') { throw 'Unexpected keyboard input tip.' }
